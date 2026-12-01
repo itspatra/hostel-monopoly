@@ -1,0 +1,9 @@
+# Keep line endings deterministic. This is written on Windows but built and run on Linux
+# (Render, Vercel), so everything text is stored as LF in the repository regardless of what
+# any one machine checks out.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.woff binary
+*.woff2 binary

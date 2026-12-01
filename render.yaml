@@ -1,0 +1,19 @@
+# One-click deploy to Render, which runs a real Node process and so supports websockets.
+# Nothing else to set up: no database, no environment variables, no account linking beyond
+# Render itself. Rooms live in the server's memory, exactly as they do on your laptop.
+#
+#   https://render.com/deploy?repo=<your github repo url>
+#
+# The free instance type sleeps after ~15 minutes idle and takes a few seconds to wake, which
+# for a game you start and then play for an hour is fine.
+services:
+  - type: web
+    name: hostel-monopoly
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

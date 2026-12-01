@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d2818">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Hostel Monopoly</title>
+<link rel="stylesheet" href="/css/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "/vendor/three/build/three.module.js",
+    "three/addons/": "/vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<!-- ===================== LOBBY / ENTRY ===================== -->
+<div id="entry" class="screen">
+  <div class="entry-bg"></div>
+
+  <div class="entry-card">
+    <header class="brand">
+      <div class="brand-bar">HOSTEL</div>
+      <h1>MONOPOLY</h1>
+      <p class="tagline">One laptop. Everyone&rsquo;s own screen. No ₹4,000 box.</p>
+    </header>
+
+    <div id="entry-choose" class="entry-pane">
+      <label class="field">
+        <span>Your name</span>
+        <input id="in-name" type="text" maxlength="16" placeholder="e.g. Sayan" autocomplete="off">
+      </label>
+
+      <!-- Games waiting on this server, so opening the bare address is enough to join -->
+      <div id="open-rooms" class="open-rooms hidden">
+        <span class="field-label">Waiting to start &mdash; tap to join</span>
+        <div id="open-rooms-list"></div>
+      </div>
+
+      <div class="token-pick">
+        <span class="field-label">Pick your piece</span>
+        <div id="token-grid" class="token-grid"></div>
+      </div>
+
+      <div class="entry-actions">
+        <button id="btn-create" class="btn btn-primary btn-lg">Create a game</button>
+        <div class="or"><span>or join one</span></div>
+        <div class="join-row">
+          <input id="in-code" type="text" maxlength="5" placeholder="CODE"
+                 autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <button id="btn-join" class="btn btn-lg">Join</button>
+        </div>
+      </div>
+      <p id="entry-error" class="error" role="alert"></p>
+    </div>
+  </div>
+
+  <p class="entry-foot">Plays on phones, tablets and PCs &middot; 2&ndash;10 players &middot; official Hasbro rules</p>
+</div>
+
+<!-- ===================== WAITING ROOM ===================== -->
+<div id="lobby" class="screen hidden">
+  <div class="entry-bg"></div>
+  <div class="lobby-wrap">
+
+    <div class="code-card">
+      <span class="code-label">Room code &mdash; read this out to your friends</span>
+      <div class="code-row">
+        <strong id="room-code">-----</strong>
+        <button id="btn-copy" class="btn btn-ghost" title="Copy the join link">Copy link</button>
+      </div>
+      <p id="room-url" class="code-url"></p>
+    </div>
+
+    <div class="lobby-cols">
+      <section class="panel">
+        <h2>Players <span id="lobby-count" class="muted"></span></h2>
+        <ul id="lobby-players" class="lobby-players"></ul>
+        <div class="token-pick">
+          <span class="field-label">Change your piece</span>
+          <div id="lobby-token-grid" class="token-grid"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>House rules</h2>
+        <p class="muted small">Defaults are the official Hasbro rules. Only the host can change these.</p>
+        <div id="rules-list" class="rules-list"></div>
+      </section>
+    </div>
+
+    <div class="lobby-foot">
+      <button id="btn-start" class="btn btn-primary btn-lg">Start the game</button>
+      <button id="btn-lobby-rules" class="btn btn-ghost">How to play</button>
+      <p id="lobby-hint" class="muted small"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== GAME ===================== -->
+<div id="game" class="screen hidden">
+  <canvas id="stage"></canvas>
+
+  <!-- top bar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="tb-code" id="tb-code"></span>
+      <span class="tb-round" id="tb-round"></span>
+    </div>
+    <div class="turn-chip" id="turn-chip">
+      <span class="turn-dot" id="turn-dot"></span>
+      <span id="turn-name">&mdash;</span>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" id="btn-rules" title="How to play" aria-label="How to play">?</button>
+      <button class="icon-btn" id="btn-cam" title="Change camera angle" aria-label="Change camera angle">&#9711;</button>
+      <button class="icon-btn" id="btn-sound" title="Mute or unmute" aria-label="Mute or unmute">&#9834;</button>
+      <button class="icon-btn" id="btn-sheet" title="Players &amp; log" aria-label="Players and log">&#9776;</button>
+    </div>
+  </div>
+
+  <!-- dice + bank readout -->
+  <div class="hud-dice" id="hud-dice">
+    <span id="dice-a">&ndash;</span><span id="dice-b">&ndash;</span>
+  </div>
+  <div class="hud-bank" id="hud-bank"></div>
+
+  <!-- player strip -->
+  <div class="players-strip" id="players-strip"></div>
+
+  <!-- action bar -->
+  <div class="actionbar" id="actionbar"></div>
+
+  <!-- side sheet: log, chat, properties -->
+  <aside class="sheet" id="sheet">
+    <div class="sheet-tabs">
+      <button class="tab active" data-tab="log">Log</button>
+      <button class="tab" data-tab="props">My property</button>
+      <button class="tab" data-tab="chat">Chat</button>
+      <button class="icon-btn sheet-close" id="btn-sheet-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="sheet-body">
+      <div class="tabpane active" id="pane-log"><ul id="log-list"></ul></div>
+      <div class="tabpane" id="pane-props"><div id="props-list"></div></div>
+      <div class="tabpane" id="pane-chat">
+        <ul id="chat-list"></ul>
+        <form id="chat-form" class="chat-form">
+          <input id="chat-input" type="text" maxlength="200" placeholder="Say something&hellip;" autocomplete="off">
+          <button class="btn" type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <!-- toast -->
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <!-- modal host -->
+  <div class="modal-host hidden" id="modal-host">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+  </div>
+</div>
+
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

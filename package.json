@@ -1,0 +1,29 @@
+{
+  "name": "hostel-monopoly",
+  "version": "1.0.0",
+  "description": "3D multiplayer Monopoly for 2-10 players. Host creates a room code, friends join from any device.",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "dev:poll": "node server/index.js --poll",
+    "build": "node scripts/build-vendor.mjs",
+    "vercel-build": "node scripts/build-vendor.mjs",
+    "test": "node test/smoke.js 200 && node test/api-flow.mjs && node test/redis-store.mjs",
+    "test:rules": "node test/smoke.js 300",
+    "test:api": "node test/api-flow.mjs",
+    "test:redis": "node test/redis-store.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1",
+    "three": "^0.169.0"
+  },
+  "devDependencies": {
+    "vercel": "^68.0.0"
+  }
+}
